@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">TodoAppV1</string>
+    <string name="add_task">Add Task</string>
+    <string name="edit_task">Edit Task</string>
+    <string name="delete">Delete</string>
+    <string name="task_title">Task Title</string>
+    <string name="save">Save</string>
+    <string name="my_tasks">My Tasks</string>
+    <string name="save_task">Save Task</string>
+</resources>
