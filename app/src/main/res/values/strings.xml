@@ -7,4 +7,7 @@
     <string name="save">Save</string>
     <string name="my_tasks">My Tasks</string>
     <string name="save_task">Save Task</string>
+    <string name="task_time">Task Time</string>
+    <string name="task_subtitle">Task Subtitle</string>
+    <string name="task_date">Task Date\n</string>
 </resources>

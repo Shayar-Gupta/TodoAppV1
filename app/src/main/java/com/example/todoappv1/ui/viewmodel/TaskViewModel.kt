@@ -18,13 +18,13 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     init {
         val dao = AppDatabase.Companion.getInstance(application).taskDao()
         repository = TaskRepository(dao)
-        tasks = repository.allTasks
+        tasks = repository.tasks
     }
 
-    fun addTask(title: String) {
+    fun addTask(title: String, subtitle: String, dateTime: Long) {
         viewModelScope.launch {
-            val task = Task(title = title)
-            repository.insert(task)
+            val task = Task(title = title, subtitle = subtitle, dateTime = dateTime)
+            repository.add(task)
         }
     }
 
@@ -51,7 +51,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     fun loadTask(id: Int): LiveData<Task?> {
         val result = MutableLiveData<Task?>()
         viewModelScope.launch {
-            result.postValue(repository.getTaskById(id))
+            result.postValue(repository.load(id))
         }
         return result
     }

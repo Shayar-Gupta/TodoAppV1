@@ -11,7 +11,6 @@ import com.example.todoappv1.R
 import com.example.todoappv1.data.local.Task
 import com.example.todoappv1.databinding.FragmentTaskListBinding
 import com.example.todoappv1.ui.addedit.AddEditTaskFragment
-import com.example.todoappv1.ui.tasklist.TaskAdapter
 import com.example.todoappv1.ui.viewmodel.TaskViewModel
 
 class TaskListFragment : Fragment() {
@@ -20,13 +19,9 @@ class TaskListFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: TaskViewModel by activityViewModels()
-
     private lateinit var adapter: TaskAdapter
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentTaskListBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -43,19 +38,19 @@ class TaskListFragment : Fragment() {
 
         binding.fabAddTask.setOnClickListener {
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, AddEditTaskFragment.Companion.newInstance(null))
+                .replace(R.id.fragment_container, AddEditTaskFragment.newInstance(null))
                 .addToBackStack(null)
                 .commit()
         }
 
-        viewModel.tasks.observe(viewLifecycleOwner) { tasks ->
-            adapter.submitList(tasks)
+        viewModel.tasks.observe(viewLifecycleOwner) {
+            adapter.submitList(it)
         }
     }
 
     private fun openEditTask(task: Task) {
         parentFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, AddEditTaskFragment.Companion.newInstance(task.id))
+            .replace(R.id.fragment_container, AddEditTaskFragment.newInstance(task.id))
             .addToBackStack(null)
             .commit()
     }

@@ -1,6 +1,5 @@
 package com.example.todoappv1.ui.tasklist
 
-import android.annotation.SuppressLint
 import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
@@ -10,6 +9,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.todoappv1.R
 import com.example.todoappv1.data.local.Task
+import java.text.SimpleDateFormat
+import java.util.*
 
 class TaskAdapter(
     private var items: List<Task>,
@@ -17,7 +18,6 @@ class TaskAdapter(
     private val onCheckboxToggled: (Task) -> Unit
 ) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
 
-    @SuppressLint("NotifyDataSetChanged")
     fun submitList(newItems: List<Task>) {
         items = newItems
         notifyDataSetChanged()
@@ -26,31 +26,34 @@ class TaskAdapter(
     inner class TaskViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val checkBox: CheckBox = itemView.findViewById(R.id.checkBoxCompleted)
         private val title: TextView = itemView.findViewById(R.id.textTitle)
+        private val subtitle: TextView = itemView.findViewById(R.id.textSubtitle)
+        private val dateTime: TextView = itemView.findViewById(R.id.textDateTime)
 
         fun bind(task: Task) {
             title.text = task.title
+            subtitle.text = task.subtitle
+            dateTime.text = task.dateTime.formatDateTime()
 
-            // 1. Remove listener BEFORE binding
             checkBox.setOnCheckedChangeListener(null)
-
-            // 2. Bind checkbox
             checkBox.isChecked = task.isCompleted
 
-            // 3. Bind strikethrough
-            if (task.isCompleted) {
-                title.paintFlags = title.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-            } else {
-                title.paintFlags = title.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
-            }
+            applyStrike(title, task.isCompleted)
+            applyStrike(subtitle, task.isCompleted)
 
-            // 4. Listen for new toggles
             checkBox.setOnCheckedChangeListener { _, _ ->
                 onCheckboxToggled(task)
             }
 
-            // 5. Click opens edit screen
             itemView.setOnClickListener {
                 onItemClicked(task)
+            }
+        }
+
+        private fun applyStrike(textView: TextView, completed: Boolean) {
+            if (completed) {
+                textView.paintFlags = textView.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            } else {
+                textView.paintFlags = textView.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
             }
         }
     }
@@ -66,4 +69,11 @@ class TaskAdapter(
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
         holder.bind(items[position])
     }
+}
+
+/** DateTime Formatter */
+fun Long.formatDateTime(): String {
+    if (this == 0L) return ""
+    val sdf = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
+    return sdf.format(Date(this))
 }
