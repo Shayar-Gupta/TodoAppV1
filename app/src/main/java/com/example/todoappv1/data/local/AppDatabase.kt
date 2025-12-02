@@ -15,7 +15,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
 
         // MIGRATIONS (SAFE, NON-DESTRUCTIVE)
-        private val MIGRATION_2_3 = object : Migration(2, 3) {
+        private val MIGRATION_1_3 = object : Migration(1, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
 
                 // 1. Add subtitle column (if it wasn't present earlier)
@@ -44,7 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "todo_database"
                 )
-                .addMigrations(MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_3)
                 .build()
 
                 INSTANCE = instance
