@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.todoappv1.R
 import com.example.todoappv1.data.local.Task
@@ -13,14 +15,16 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 class TaskAdapter(
-    private var items: List<Task>,
     private val onItemClicked: (Task) -> Unit,
     private val onCheckboxToggled: (Task) -> Unit
-) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
+) : ListAdapter<Task, TaskAdapter.TaskViewHolder>(DiffCallback) {
 
-    fun submitList(newItems: List<Task>) {
-        items = newItems
-        notifyDataSetChanged()
+    object DiffCallback : DiffUtil.ItemCallback<Task>() {
+        override fun areItemsTheSame(oldItem: Task, newItem: Task): Boolean =
+            oldItem.id == newItem.id
+
+        override fun areContentsTheSame(oldItem: Task, newItem: Task): Boolean =
+            oldItem == newItem
     }
 
     inner class TaskViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -32,7 +36,7 @@ class TaskAdapter(
         fun bind(task: Task) {
             title.text = task.title
             subtitle.text = task.subtitle
-            dateTime.text = task.dateTime.formatDateTime()
+            dateTime.text = task.dateTime.toReadableDateTime()
 
             checkBox.setOnCheckedChangeListener(null)
             checkBox.isChecked = task.isCompleted
@@ -50,10 +54,10 @@ class TaskAdapter(
         }
 
         private fun applyStrike(textView: TextView, completed: Boolean) {
-            if (completed) {
-                textView.paintFlags = textView.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            textView.paintFlags = if (completed) {
+                textView.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             } else {
-                textView.paintFlags = textView.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                textView.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
             }
         }
     }
@@ -64,16 +68,15 @@ class TaskAdapter(
         return TaskViewHolder(view)
     }
 
-    override fun getItemCount(): Int = items.size
-
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
 }
 
-/** DateTime Formatter */
-fun Long.formatDateTime(): String {
+/** Efficient date formatting with shared formatter */
+private val dateFormat = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
+
+fun Long.toReadableDateTime(): String {
     if (this == 0L) return ""
-    val sdf = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
-    return sdf.format(Date(this))
+    return dateFormat.format(Date(this))
 }

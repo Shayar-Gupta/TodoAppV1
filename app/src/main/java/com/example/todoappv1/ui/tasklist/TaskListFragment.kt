@@ -19,22 +19,29 @@ class TaskListFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: TaskViewModel by activityViewModels()
+
     private lateinit var adapter: TaskAdapter
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentTaskListBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+
         adapter = TaskAdapter(
-            items = emptyList(),
             onItemClicked = { task -> openEditTask(task) },
             onCheckboxToggled = { task -> viewModel.toggleCompleted(task) }
         )
 
-        binding.recyclerTasks.layoutManager = LinearLayoutManager(requireContext())
-        binding.recyclerTasks.adapter = adapter
+        binding.recyclerTasks.apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            this.adapter = this@TaskListFragment.adapter
+            setHasFixedSize(true)   // performance hint
+        }
 
         binding.fabAddTask.setOnClickListener {
             parentFragmentManager.beginTransaction()
@@ -43,8 +50,8 @@ class TaskListFragment : Fragment() {
                 .commit()
         }
 
-        viewModel.tasks.observe(viewLifecycleOwner) {
-            adapter.submitList(it)
+        viewModel.tasks.observe(viewLifecycleOwner) { tasks ->
+            adapter.submitList(tasks)
         }
     }
 

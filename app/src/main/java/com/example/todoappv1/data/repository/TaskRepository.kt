@@ -1,17 +1,18 @@
-package com.example.todoappv1.data.repository
+package com.example.todoappv1.data
 
 import com.example.todoappv1.data.local.Task
 import com.example.todoappv1.data.local.TaskDao
+import kotlinx.coroutines.flow.Flow
 
-class TaskRepository(private val dao: TaskDao) {
+class TaskRepository(private val taskDao: TaskDao) {
 
-    val tasks = dao.getAllTasks()
+    val tasksFlow: Flow<List<Task>> = taskDao.getAllTasksFlow()
 
-    suspend fun add(task: Task) = dao.insert(task)
+    suspend fun getTaskById(id: Int) = taskDao.getTaskById(id)
 
-    suspend fun update(task: Task) = dao.update(task)
+    suspend fun insert(task: Task) = taskDao.insert(task)
 
-    suspend fun delete(task: Task) = dao.delete(task)
+    suspend fun update(task: Task) = taskDao.update(task)
 
-    suspend fun load(id: Int) = dao.getTaskById(id)
+    suspend fun delete(task: Task) = taskDao.delete(task)
 }

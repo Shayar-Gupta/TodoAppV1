@@ -1,13 +1,10 @@
 package com.example.todoappv1.ui.viewmodel
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.*
+import com.example.todoappv1.data.TaskRepository
 import com.example.todoappv1.data.local.AppDatabase
 import com.example.todoappv1.data.local.Task
-import com.example.todoappv1.data.repository.TaskRepository
 import kotlinx.coroutines.launch
 
 class TaskViewModel(application: Application) : AndroidViewModel(application) {
@@ -16,42 +13,35 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     val tasks: LiveData<List<Task>>
 
     init {
-        val dao = AppDatabase.Companion.getInstance(application).taskDao()
+        val dao = AppDatabase.getInstance(application).taskDao()
         repository = TaskRepository(dao)
-        tasks = repository.tasks
+        tasks = repository.tasksFlow.asLiveData()   // Flow → LiveData
     }
 
     fun addTask(title: String, subtitle: String, dateTime: Long) {
         viewModelScope.launch {
             val task = Task(title = title, subtitle = subtitle, dateTime = dateTime)
-            repository.add(task)
+            repository.insert(task)
         }
     }
 
     fun updateTask(task: Task) {
-        viewModelScope.launch {
-            repository.update(task)
-        }
+        viewModelScope.launch { repository.update(task) }
     }
 
     fun deleteTask(task: Task) {
-        viewModelScope.launch {
-            repository.delete(task)
-        }
+        viewModelScope.launch { repository.delete(task) }
     }
 
     fun toggleCompleted(task: Task) {
         val updated = task.copy(isCompleted = !task.isCompleted)
-        viewModelScope.launch {
-            repository.update(updated)
-        }
+        viewModelScope.launch { repository.update(updated) }
     }
-
 
     fun loadTask(id: Int): LiveData<Task?> {
         val result = MutableLiveData<Task?>()
         viewModelScope.launch {
-            result.postValue(repository.load(id))
+            result.postValue(repository.getTaskById(id))
         }
         return result
     }

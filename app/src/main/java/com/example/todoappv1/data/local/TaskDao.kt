@@ -7,13 +7,12 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import com.example.todoappv1.data.local.Task
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TaskDao {
-
     @Query("SELECT * FROM tasks ORDER BY dateTime DESC")
-    fun getAllTasks(): LiveData<List<Task>>
+    fun getAllTasksFlow(): Flow<List<Task>>
 
     @Query("SELECT * FROM tasks WHERE id = :taskId LIMIT 1")
     suspend fun getTaskById(taskId: Int): Task?
